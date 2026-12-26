@@ -1,0 +1,77 @@
+import express from 'express';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const app = express();
+app.use(express.json());
+
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/studentDB';
+
+const studentSchema = new mongoose.Schema(
+  {
+    rollNo: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    age: { type: Number, required: true, min: 1 },
+    branch: { type: String, required: true }
+  },
+  { timestamps: true }
+);
+
+const Student = mongoose.model('Student', studentSchema);
+
+app.get('/', (req, res) => {
+  res.send('Student API is running');
+});
+
+app.post('/students', async (req, res) => {
+  try {
+    const student = new Student(req.body);
+    const saved = await student.save();
+    res.status(201).json(saved);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/students', async (req, res) => {
+  try {
+    const students = await Student.find();
+    res.status(200).json(students);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/students/:id', async (req, res) => {
+  try {
+    const updated = await Student.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true
+    });
+    if (!updated) return res.status(404).json({ error: 'Student not found' });
+    res.status(200).json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/students/:id', async (req, res) => {
+  try {
+    const deleted = await Student.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Student not found' });
+    res.status(200).json({ message: 'Student deleted' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+mongoose
+  .connect(MONGODB_URI)
+  .then(() => {
+    console.log('MongoDB connected');
+    app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+  })
+  .catch((err) => console.error('MongoDB connection error:', err));
