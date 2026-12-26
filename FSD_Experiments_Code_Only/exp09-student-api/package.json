@@ -1,0 +1,15 @@
+{
+  "name": "exp09-student-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Experiment 9: REST API Using Express and MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "mongoose": "^8.2.0"
+  }
+}
